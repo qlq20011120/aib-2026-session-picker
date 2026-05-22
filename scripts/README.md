@@ -1,6 +1,12 @@
 # Data Extraction Notes
 
-The live AIB schedule page appears to render its detailed session interface dynamically. A normal static HTML request currently exposes page chrome but not the 300+ detailed session records.
+The public AIB schedule page embeds the detailed draft program in this iframe:
+
+```text
+https://member.aib.world/events/2026program_0507.html
+```
+
+As of the first extraction, that iframe exposed 340 sessions for 28 June through 3 July 2026. The generated output lives in `public/data/sessions.json`.
 
 Suggested next steps:
 

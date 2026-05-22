@@ -13,7 +13,12 @@ This is an MVP with:
 - Free-time windows for the selected day.
 - ICS export for picked sessions.
 
-The current data file is a seed dataset based on public AIB overview pages. The detailed 300+ session schedule still needs extraction from the official schedule page once its data can be reliably accessed.
+The current data file contains 340 sessions extracted from the official AIB 2026 draft schedule iframe, covering 28 June through 3 July 2026.
+
+Extracted schedule source:
+
+- `https://member.aib.world/events/2026program_0507.html`
+- Draft version: 7 May 2026
 
 ## Run Locally
 

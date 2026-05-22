@@ -189,20 +189,30 @@ function openSession(id) {
   const session = state.sessions.find((item) => item.id === id);
   if (!session) return;
   const picked = state.favorites.has(session.id);
+  const papers = Array.isArray(session.papers) ? session.papers : [];
   els.modalContent.innerHTML = `<div class="modal-body">
     <h2>${escapeHtml(session.title)}</h2>
     <button class="icon-button" id="modal-pick">${picked ? "Picked" : "Pick"}</button>
     <dl class="detail-list">
       <dt>Date</dt><dd>${formatDateLong(session.date)}</dd>
       <dt>Time</dt><dd>${escapeHtml(session.startTime)}-${escapeHtml(session.endTime)}</dd>
+      <dt>Session</dt><dd>${escapeHtml([session.sessionCode, session.sessionNumber ? `#${session.sessionNumber}` : ""].filter(Boolean).join(" · ") || "TBA")}</dd>
       <dt>Type</dt><dd>${escapeHtml(session.type)}</dd>
       <dt>Track</dt><dd>${escapeHtml(session.track)}</dd>
       <dt>Room</dt><dd>${escapeHtml(session.room || "TBA")}</dd>
       <dt>Chairs</dt><dd>${escapeHtml(session.chairs || "TBA")}</dd>
       <dt>Speakers</dt><dd>${escapeHtml(session.speakers || "TBA")}</dd>
     </dl>
-    <p>${escapeHtml(session.abstract || "Details pending from the official schedule.")}</p>
+    ${session.abstract ? `<p class="session-abstract">${escapeHtml(session.abstract)}</p>` : ""}
+    ${papers.length ? `<div class="paper-list">
+      <h3>Items</h3>
+      ${papers.map((paper) => `<article class="paper-item">
+        <h4>${escapeHtml(paper.title)}${paper.id ? ` <span>ID# ${escapeHtml(paper.id)}</span>` : ""}</h4>
+        ${paper.people?.length ? `<p>${escapeHtml(paper.people.join("; "))}</p>` : ""}
+      </article>`).join("")}
+    </div>` : ""}
     <p><a class="source-link" href="${escapeHtml(session.sourceUrl)}" target="_blank" rel="noopener">Official source</a></p>
+    ${session.draftVersion ? `<p class="source-note">Official draft version: ${escapeHtml(session.draftVersion)}</p>` : ""}
   </div>`;
   els.modalContent.querySelector("#modal-pick").addEventListener("click", () => {
     toggleFavorite(session.id);
