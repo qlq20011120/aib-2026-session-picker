@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AIB 2026 Session Picker</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">AIB 2026 Manchester</p>
+          <h1>Session Picker</h1>
+        </div>
+        <div class="topbar-actions">
+          <button id="export-ics" class="icon-button" title="Export selected sessions as ICS" aria-label="Export selected sessions as ICS">ICS</button>
+          <button id="clear-favorites" class="icon-button danger" title="Clear selected sessions" aria-label="Clear selected sessions">Clear</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="controls-band" aria-label="Filters">
+          <div class="search-box">
+            <label for="search">Search</label>
+            <input id="search" type="search" placeholder="AI, Japan, sustainability, MNE..." />
+          </div>
+          <div class="control-group">
+            <label for="type-filter">Type</label>
+            <select id="type-filter"></select>
+          </div>
+          <div class="control-group">
+            <label for="track-filter">Track</label>
+            <select id="track-filter"></select>
+          </div>
+          <label class="toggle">
+            <input id="favorites-only" type="checkbox" />
+            <span>Picked only</span>
+          </label>
+        </section>
+
+        <nav id="day-tabs" class="day-tabs" aria-label="Conference days"></nav>
+
+        <section class="summary-grid" aria-label="Daily planning summary">
+          <div class="metric">
+            <span>Visible</span>
+            <strong id="visible-count">0</strong>
+          </div>
+          <div class="metric">
+            <span>Picked</span>
+            <strong id="favorite-count">0</strong>
+          </div>
+          <div class="metric wide">
+            <span>Open Windows</span>
+            <strong id="free-time-summary">Select sessions to see free time</strong>
+          </div>
+        </section>
+
+        <section class="calendar-wrap" aria-label="Schedule calendar">
+          <div id="calendar" class="calendar"></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="session-modal" class="session-modal">
+      <button id="modal-close" class="modal-close" title="Close" aria-label="Close">x</button>
+      <div id="modal-content"></div>
+    </dialog>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
