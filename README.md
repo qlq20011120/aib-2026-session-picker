@@ -11,7 +11,7 @@ This is an MVP with:
 - Session details modal with official source links.
 - Picked sessions stored locally in the browser.
 - Free-time windows for the selected day.
-- ICS export for picked sessions.
+- CSV export for picked sessions.
 
 The current data file contains 340 sessions extracted from the official AIB 2026 draft schedule iframe, covering 28 June through 3 July 2026.
 

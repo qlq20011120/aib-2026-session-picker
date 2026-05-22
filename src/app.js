@@ -27,7 +27,7 @@ const els = {
   modal: document.querySelector("#session-modal"),
   modalContent: document.querySelector("#modal-content"),
   modalClose: document.querySelector("#modal-close"),
-  exportIcs: document.querySelector("#export-ics"),
+  exportCsv: document.querySelector("#export-csv"),
   clearFavorites: document.querySelector("#clear-favorites")
 };
 
@@ -63,7 +63,7 @@ function bindEvents() {
   els.modal.addEventListener("click", (event) => {
     if (event.target === els.modal) els.modal.close();
   });
-  els.exportIcs.addEventListener("click", exportFavoritesAsIcs);
+  els.exportCsv.addEventListener("click", exportFavoritesAsCsv);
   els.clearFavorites.addEventListener("click", () => {
     state.favorites.clear();
     persistFavorites();
@@ -254,31 +254,30 @@ function computeFreeWindows(sessions, start, end) {
   return free.filter((window) => toMinutes(window.end) - toMinutes(window.start) >= 45);
 }
 
-function exportFavoritesAsIcs() {
+function exportFavoritesAsCsv() {
   const selected = state.sessions.filter((session) => state.favorites.has(session.id));
   if (!selected.length) return;
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//AIB 2026 Session Picker//EN",
-    ...selected.flatMap((session) => [
-      "BEGIN:VEVENT",
-      `UID:${session.id}@aib-2026-session-picker`,
-      `DTSTAMP:${formatIcsDateTime(new Date())}`,
-      `DTSTART:${formatIcsLocal(session.date, session.startTime)}`,
-      `DTEND:${formatIcsLocal(session.date, session.endTime)}`,
-      `SUMMARY:${escapeIcs(session.title)}`,
-      `LOCATION:${escapeIcs(session.room || "TBA")}`,
-      `DESCRIPTION:${escapeIcs(`${session.type} | ${session.track}\\n${session.abstract || ""}\\n${session.sourceUrl}`)}`,
-      "END:VEVENT"
-    ]),
-    "END:VCALENDAR"
+  const headers = [
+    "date",
+    "startTime",
+    "endTime",
+    "title",
+    "type",
+    "track",
+    "room",
+    "chairs",
+    "speakers",
+    "sessionCode",
+    "sessionNumber",
+    "sourceUrl"
   ];
-  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  const rows = selected.map((session) => headers.map((header) => escapeCsv(session[header] || "")));
+  const csv = [headers.join(","), ...rows.map((row) => row.join(","))].join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "aib-2026-picked-sessions.ics";
+  link.download = "aib-2026-picked-sessions.csv";
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -304,14 +303,6 @@ function formatDateLong(date) {
   return new Intl.DateTimeFormat("en-GB", { month: "long", day: "numeric", weekday: "long", year: "numeric" }).format(new Date(`${date}T12:00:00`));
 }
 
-function formatIcsLocal(date, time) {
-  return `${date.replaceAll("-", "")}T${time.replace(":", "")}00`;
-}
-
-function formatIcsDateTime(date) {
-  return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-}
-
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;",
@@ -322,12 +313,9 @@ function escapeHtml(value) {
   }[char]));
 }
 
-function escapeIcs(value) {
-  return String(value ?? "")
-    .replace(/\\/g, "\\\\")
-    .replace(/\n/g, "\\n")
-    .replace(/,/g, "\\,")
-    .replace(/;/g, "\\;");
+function escapeCsv(value) {
+  const text = String(value ?? "").replace(/\r?\n/g, " ");
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, "\"\"")}"` : text;
 }
 
 init();
